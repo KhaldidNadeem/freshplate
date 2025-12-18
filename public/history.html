@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshPlate | Meal History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a5f2a;
+      --primary-light: #2d8a3e;
+      --primary-dark: #0f3d1a;
+      --accent: #f59e0b;
+      --accent-light: #fbbf24;
+      --bg-cream: #faf7f2;
+      --bg-sage: #e8efe5;
+      --bg-sage-light: #f0f5ed;
+      --text-dark: #1c1c1c;
+      --text-muted: #6b7280;
+      --white: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-cream);
+      min-height: 100vh;
+    }
+
+    /* Navigation */
+    .navbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-dark);
+    }
+
+    .nav-logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .nav-logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+      background: var(--bg-sage-light);
+    }
+
+    .nav-links a.active {
+      color: var(--primary);
+      background: var(--bg-sage);
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-sage);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-dark);
+    }
+
+    .user-email {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .btn-logout {
+      background: none;
+      border: 2px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .btn-logout:hover {
+      border-color: #dc2626;
+      color: #dc2626;
+      background: #fef2f2;
+    }
+
+    /* Main Content */
+    .main-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Header */
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 2rem;
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-sage);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .stat-info h4 {
+      font-size: 1.5rem;
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+
+    .stat-info p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* History Grid */
+    .history-grid {
+      display: grid;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    /* History Card */
+    .history-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .history-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .history-card-main {
+      padding: 1.5rem;
+    }
+
+    .history-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .meal-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      color: var(--text-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .meal-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .meal-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .history-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      background: var(--bg-sage);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--primary-dark);
+    }
+
+    .badge.accent {
+      background: var(--accent-light);
+      color: var(--text-dark);
+    }
+
+    .history-card-description {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .history-card-nutrition {
+      display: flex;
+      gap: 1.5rem;
+      padding: 1rem;
+      background: var(--bg-cream);
+      border-radius: 10px;
+    }
+
+    .nutrition-mini {
+      text-align: center;
+    }
+
+    .nutrition-mini-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .nutrition-mini-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Card Actions */
+    .history-card-actions {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      background: var(--bg-sage-light);
+    }
+
+    .action-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 1.5rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      gap: 4px;
+    }
+
+    .action-btn:first-child {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .action-btn:hover {
+      background: var(--bg-sage);
+    }
+
+    .action-btn .icon {
+      font-size: 1.25rem;
+    }
+
+    .action-btn .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .action-btn.reuse:hover {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .action-btn.reuse:hover .label {
+      color: var(--white);
+    }
+
+    .action-btn.view:hover {
+      background: var(--accent);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 4rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      margin-top: 2rem;
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.8;
+    }
+
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      max-width: 400px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 14px rgba(26, 95, 42, 0.4);
+    }
+
+    .btn-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26, 95, 42, 0.5);
+    }
+
+    /* Loading State */
+    .loading-state {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid var(--bg-sage);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1.5rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 20px;
+      max-width: 700px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      padding: 1.5rem 2rem;
+      color: var(--white);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: var(--white);
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .modal-body {
+      padding: 2rem;
+    }
+
+    .modal-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-section h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--text-dark);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-nutrition-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .modal-nutrition-item {
+      background: var(--bg-sage-light);
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .modal-nutrition-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .modal-nutrition-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .ingredients-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .ingredient-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-cream);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .ingredient-item::before {
+      content: '✓';
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .instructions-list {
+      list-style: none;
+    }
+
+    .instructions-list li {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .instructions-list li:last-child {
+      border-bottom: none;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      background: var(--primary);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .modal-footer {
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+    }
+
+    .btn-secondary {
+      padding: 12px 24px;
+      background: var(--bg-sage);
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-sage-light);
+    }
+
+    .btn-primary {
+      padding: 12px 24px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Timestamp */
+    .timestamp {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 0 1rem;
+      }
+
+      .nav-links a span {
+        display: none;
+      }
+
+      .user-info {
+        display: none;
+      }
+
+      .main-content {
+        padding: 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 2rem;
+      }
+
+      .stats-bar {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .history-card {
+        grid-template-columns: 1fr;
+      }
+
+      .history-card-actions {
+        flex-direction: row;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .action-btn:first-child {
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+      }
+
+      .history-card-nutrition {
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .modal-nutrition-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .ingredients-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <div class="nav-content">
+    <a href="ai.html" class="nav-logo">
+      <div class="nav-logo-icon">🥗</div>
+      <span class="nav-logo-text">FreshPlate</span>
+    </a>
+    
+    <div class="nav-links">
+      <a href="ai.html">🤖 <span>AI Chef</span></a>
+      <a href="history.html" class="active">📜 <span>History</span></a>
+    </div>
+    
+    <div class="user-menu">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info">
+        <span class="user-name" id="userName">Loading...</span>
+        <span class="user-email" id="userEmail"></span>
+      </div>
+      <button class="btn-logout" id="logoutBtn">Sign Out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+  <header class="page-header">
+    <h1>📜 Your Meal History</h1>
+    <p>Browse your past AI-generated meal recommendations and easily reuse your favorites</p>
+    
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-icon">🍽️</div>
+        <div class="stat-info">
+          <h4 id="totalMeals">0</h4>
+          <p>Total Meals</p>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">🥗</div>
+        <div class="stat-info">
+          <h4 id="favoriteDiet">—</h4>
+          <p>Most Used Diet</p>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-info">
+          <h4 id="avgCookTime">—</h4>
+          <p>Avg Cook Time</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="historyContainer">
+    <!-- Loading state -->
+    <div class="loading-state" id="loadingState">
+      <div class="loading-spinner"></div>
+      <p>Loading your meal history...</p>
+    </div>
+  </div>
+</main>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="mealModal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Meal Details</h2>
+      <button class="modal-close" id="modalClose">×</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- Content injected by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="modalCloseBtn">Close</button>
+      <a href="#" class="btn-primary" id="modalReuseBtn">
+        🔄 Cook This Again
+      </a>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./app.js"></script>
+<script type="module">
+  const auth = window.auth;
+  const { onAuthStateChanged, signOut } = window.firebaseHelpers;
+
+  let currentUser = null;
+  let sessions = [];
+
+  // Auth state handler
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      window.location.href = 'auth.html';
+      return;
+    }
+    
+    currentUser = user;
+    
+    // Update UI with user info
+    const initials = (user.displayName || user.email || '?')
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+    
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('userName').textContent = user.displayName || user.email.split('@')[0];
+    document.getElementById('userEmail').textContent = user.email;
+    
+    // Load history
+    await loadHistory();
+  });
+
+  // Logout handler
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = 'auth.html';
+  });
+
+  async function loadHistory() {
+    try {
+      const token = await currentUser.getIdToken();
+      const response = await fetch('/api/history?limit=20', {
+        headers: {
+          'Authorization': 'Bearer ' + token
+        }
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to load history');
+      }
+      
+      sessions = data.sessions || [];
+      renderHistory();
+      updateStats();
+      
+    } catch (error) {
+      document.getElementById('historyContainer').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">❌</div>
+          <h3>Failed to Load History</h3>
+          <p>${error.message}</p>
+          <button class="btn-cta" onclick="location.reload()">Try Again</button>
+        </div>
+      `;
+    }
+  }
+
+  function updateStats() {
+    document.getElementById('totalMeals').textContent = sessions.length;
+    
+    // Calculate most used diet
+    const dietCounts = {};
+    sessions.forEach(s => {
+      const diet = s.preferences?.diet || 'Any';
+      dietCounts[diet] = (dietCounts[diet] || 0) + 1;
+    });
+    
+    const favDiet = Object.entries(dietCounts).sort((a, b) => b[1] - a[1])[0];
+    document.getElementById('favoriteDiet').textContent = favDiet ? favDiet[0] : '—';
+    
+    // Average cook time (rough estimate)
+    document.getElementById('avgCookTime').textContent = sessions.length > 0 ? '~25 min' : '—';
+  }
+
+  function renderHistory() {
+    const container = document.getElementById('historyContainer');
+    
+    if (sessions.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">🍳</div>
+          <h3>No Meals Yet</h3>
+          <p>Start exploring AI-powered meal recommendations and they'll appear here for easy reference.</p>
+          <a href="ai.html" class="btn-cta">🤖 Get Your First Recommendation</a>
+        </div>
+      `;
+      return;
+    }
+    
+    const cards = sessions.map((session, index) => {
+      const meal = session.response || {};
+      const prefs = session.preferences || {};
+      const date = session.createdAt ? new Date(session.createdAt).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      }) : 'Unknown date';
+      
+      const dietaryBadges = (meal.dietaryInfo || [prefs.diet].filter(Boolean))
+        .slice(0, 3)
+        .map(d => `<span class="badge">${d}</span>`)
+        .join('');
+      
+      const reuseUrl = `ai.html?time=${encodeURIComponent(prefs.time || '')}&diet=${encodeURIComponent(prefs.diet || '')}&include=${encodeURIComponent(prefs.include || '')}&avoid=${encodeURIComponent(prefs.avoid || '')}`;
+      
+      return `
+        <article class="history-card" style="animation-delay: ${index * 0.1}s" data-index="${index}">
+          <div class="history-card-main">
+            <div class="history-card-header">
+              <div class="meal-info">
+                <h3>${meal.mealName || 'Meal Recommendation'}</h3>
+                <div class="meal-meta">
+                  <span>⏱️ ${meal.cookTime || prefs.time || '30 min'}</span>
+                  <span>📊 ${meal.difficulty || 'Medium'}</span>
+                </div>
+              </div>
+              <div class="history-badges">
+                ${dietaryBadges}
+              </div>
+            </div>
+            
+            <p class="history-card-description">
+              ${meal.description || 'A delicious and healthy meal recommendation based on your preferences.'}
+            </p>
+            
+            <div class="history-card-nutrition">
+              <div class="nutrition-mini">
+                <div class="nutrition-mini-value">${meal.calories || '—'}</div>
+                <div class="nutrition-mini-label">Cal</div>
+              </div>
+              <div class="nutrition-mini">
+                <div class="nutrition-mini-value">${meal.protein || '—'}</div>
+                <div class="nutrition-mini-label">Protein</div>
+              </div>
+              <div class="nutrition-mini">
+                <div class="nutrition-mini-value">${meal.carbs || '—'}</div>
+                <div class="nutrition-mini-label">Carbs</div>
+              </div>
+              <div class="nutrition-mini">
+                <div class="nutrition-mini-value">${meal.fat || '—'}</div>
+                <div class="nutrition-mini-label">Fat</div>
+              </div>
+            </div>
+            
+            <p class="timestamp">🕐 ${date}</p>
+          </div>
+          
+          <div class="history-card-actions">
+            <button class="action-btn view" onclick="showMealDetails(${index})">
+              <span class="icon">👁️</span>
+              <span class="label">View</span>
+            </button>
+            <a href="${reuseUrl}" class="action-btn reuse">
+              <span class="icon">🔄</span>
+              <span class="label">Reuse</span>
+            </a>
+          </div>
+        </article>
+      `;
+    }).join('');
+    
+    container.innerHTML = `<div class="history-grid">${cards}</div>`;
+  }
+
+  // Modal functionality
+  window.showMealDetails = function(index) {
+    const session = sessions[index];
+    const meal = session.response || {};
+    const prefs = session.preferences || {};
+    
+    document.getElementById('modalTitle').textContent = meal.mealName || 'Meal Details';
+    
+    const ingredients = (meal.ingredients || [])
+      .map(i => `<div class="ingredient-item">${i}</div>`)
+      .join('');
+    
+    const instructions = (meal.instructions || [])
+      .map((step, i) => `
+        <li>
+          <span class="step-num">${i + 1}</span>
+          <span>${step}</span>
+        </li>
+      `)
+      .join('');
+    
+    document.getElementById('modalBody').innerHTML = `
+      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">${meal.description || ''}</p>
+      
+      <div class="modal-section">
+        <h4>📊 Nutrition</h4>
+        <div class="modal-nutrition-grid">
+          <div class="modal-nutrition-item">
+            <div class="modal-nutrition-value">${meal.calories || '—'}</div>
+            <div class="modal-nutrition-label">Calories</div>
+          </div>
+          <div class="modal-nutrition-item">
+            <div class="modal-nutrition-value">${meal.protein || '—'}</div>
+            <div class="modal-nutrition-label">Protein</div>
+          </div>
+          <div class="modal-nutrition-item">
+            <div class="modal-nutrition-value">${meal.carbs || '—'}</div>
+            <div class="modal-nutrition-label">Carbs</div>
+          </div>
+          <div class="modal-nutrition-item">
+            <div class="modal-nutrition-value">${meal.fat || '—'}</div>
+            <div class="modal-nutrition-label">Fat</div>
+          </div>
+        </div>
+      </div>
+      
+      ${ingredients.length ? `
+        <div class="modal-section">
+          <h4>🥘 Ingredients</h4>
+          <div class="ingredients-list">${ingredients}</div>
+        </div>
+      ` : ''}
+      
+      ${instructions.length ? `
+        <div class="modal-section">
+          <h4>👨‍🍳 Instructions</h4>
+          <ol class="instructions-list">${instructions}</ol>
+        </div>
+      ` : ''}
+      
+      ${meal.tips ? `
+        <div class="modal-section" style="background: var(--accent-light); padding: 1rem; border-radius: 10px;">
+          <h4 style="margin-bottom: 0.5rem;">💡 Chef's Tip</h4>
+          <p style="color: var(--text-dark);">${meal.tips}</p>
+        </div>
+      ` : ''}
+    `;
+    
+    const reuseUrl = `ai.html?time=${encodeURIComponent(prefs.time || '')}&diet=${encodeURIComponent(prefs.diet || '')}&include=${encodeURIComponent(prefs.include || '')}&avoid=${encodeURIComponent(prefs.avoid || '')}`;
+    document.getElementById('modalReuseBtn').href = reuseUrl;
+    
+    document.getElementById('modalOverlay').classList.add('active');
+  };
+
+  // Close modal
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+
+  // Close on escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+</script>
+
+</body>
+</html>

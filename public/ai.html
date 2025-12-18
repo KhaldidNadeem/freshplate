@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshPlate | AI Meal Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a5f2a;
+      --primary-light: #2d8a3e;
+      --primary-dark: #0f3d1a;
+      --accent: #f59e0b;
+      --accent-light: #fbbf24;
+      --bg-cream: #faf7f2;
+      --bg-sage: #e8efe5;
+      --bg-sage-light: #f0f5ed;
+      --text-dark: #1c1c1c;
+      --text-muted: #6b7280;
+      --white: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-cream);
+      min-height: 100vh;
+    }
+
+    /* Navigation */
+    .navbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-dark);
+    }
+
+    .nav-logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .nav-logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+      background: var(--bg-sage-light);
+    }
+
+    .nav-links a.active {
+      color: var(--primary);
+      background: var(--bg-sage);
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-sage);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-dark);
+    }
+
+    .user-email {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .btn-logout {
+      background: none;
+      border: 2px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .btn-logout:hover {
+      border-color: #dc2626;
+      color: #dc2626;
+      background: #fef2f2;
+    }
+
+    /* Main Content */
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 2rem;
+    }
+
+    /* Form Panel */
+    .form-panel {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+      height: fit-content;
+      position: sticky;
+      top: 90px;
+    }
+
+    .form-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .form-group label .emoji {
+      font-size: 16px;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper select {
+      width: 100%;
+      padding: 14px 40px 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: var(--bg-cream);
+      color: var(--text-dark);
+      cursor: pointer;
+      appearance: none;
+      transition: all 0.3s ease;
+    }
+
+    .select-wrapper::after {
+      content: '▼';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .select-wrapper select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(26, 95, 42, 0.1);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: var(--bg-cream);
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(26, 95, 42, 0.1);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-recommend {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 14px rgba(26, 95, 42, 0.4);
+    }
+
+    .btn-recommend:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26, 95, 42, 0.5);
+    }
+
+    .btn-recommend:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Result Panel */
+    .result-panel {
+      min-height: 400px;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      color: var(--text-dark);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 4rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.8;
+    }
+
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    /* Loading State */
+    .loading-state {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 4rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid var(--bg-sage);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1.5rem;
+    }
+
+    .loading-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .loading-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .loading-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: bounce 1.4s ease-in-out infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-8px); }
+    }
+
+    /* Meal Card */
+    .meal-card {
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .meal-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      padding: 2rem;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .meal-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 60%;
+      height: 150%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, transparent 70%);
+    }
+
+    .meal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+    }
+
+    .badge.accent {
+      background: var(--accent);
+      color: var(--text-dark);
+    }
+
+    .meal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .meal-description {
+      opacity: 0.9;
+      font-size: 1rem;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .meal-body {
+      padding: 2rem;
+    }
+
+    /* Nutrition Grid */
+    .nutrition-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .nutrition-item {
+      background: var(--bg-sage-light);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .nutrition-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .nutrition-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Meal Sections */
+    .meal-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .meal-section h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ingredients-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .ingredient {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-cream);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .ingredient::before {
+      content: '✓';
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .instructions-list {
+      list-style: none;
+    }
+
+    .instructions-list li {
+      display: flex;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .instructions-list li:last-child {
+      border-bottom: none;
+    }
+
+    .step-number {
+      width: 28px;
+      height: 28px;
+      background: var(--primary);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      color: var(--text-dark);
+      line-height: 1.5;
+      padding-top: 3px;
+    }
+
+    /* Chef Tip */
+    .chef-tip {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .chef-tip-icon {
+      font-size: 1.5rem;
+    }
+
+    .chef-tip-content h5 {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-dark);
+    }
+
+    .chef-tip-content p {
+      color: var(--text-dark);
+      opacity: 0.8;
+      font-size: 0.95rem;
+    }
+
+    /* External Nutrition */
+    .external-nutrition {
+      background: var(--bg-sage-light);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .external-nutrition h5 {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .external-nutrition p {
+      font-size: 0.9rem;
+      color: var(--text-dark);
+    }
+
+    /* Error State */
+    .error-state {
+      background: #fef2f2;
+      border: 2px solid #fecaca;
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .error-state-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .error-state h3 {
+      color: #dc2626;
+      margin-bottom: 0.5rem;
+    }
+
+    .error-state p {
+      color: #991b1b;
+      margin-bottom: 1rem;
+    }
+
+    .btn-retry {
+      padding: 12px 24px;
+      background: #dc2626;
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-retry:hover {
+      background: #b91c1c;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      .form-panel {
+        position: static;
+      }
+
+      .nutrition-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .ingredients-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 0 1rem;
+      }
+
+      .nav-links {
+        gap: 0.5rem;
+      }
+
+      .nav-links a span {
+        display: none;
+      }
+
+      .user-info {
+        display: none;
+      }
+
+      .main-content {
+        padding: 1rem;
+      }
+
+      .meal-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <div class="nav-content">
+    <a href="ai.html" class="nav-logo">
+      <div class="nav-logo-icon">🥗</div>
+      <span class="nav-logo-text">FreshPlate</span>
+    </a>
+    
+    <div class="nav-links">
+      <a href="ai.html" class="active">🤖 <span>AI Chef</span></a>
+      <a href="history.html">📜 <span>History</span></a>
+    </div>
+    
+    <div class="user-menu">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info">
+        <span class="user-name" id="userName">Loading...</span>
+        <span class="user-email" id="userEmail"></span>
+      </div>
+      <button class="btn-logout" id="logoutBtn">Sign Out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+  <!-- Form Panel -->
+  <aside class="form-panel">
+    <div class="form-header">
+      <h2>Find Your Perfect Meal</h2>
+      <p>Tell us your preferences and let AI create a personalized recommendation</p>
+    </div>
+    
+    <form id="mealForm">
+      <div class="form-group">
+        <label><span class="emoji">⏱️</span> Cooking Time</label>
+        <div class="select-wrapper">
+          <select id="time">
+            <option value="Under 15 minutes">Under 15 minutes</option>
+            <option value="Under 30 minutes" selected>Under 30 minutes</option>
+            <option value="Under 1 hour">Under 1 hour</option>
+            <option value="1+ hours (slow cook)">1+ hours (slow cook)</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label><span class="emoji">🥬</span> Diet Type</label>
+        <div class="select-wrapper">
+          <select id="diet">
+            <option value="Any">Any</option>
+            <option value="Halal">Halal</option>
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Vegan">Vegan</option>
+            <option value="High Protein">High Protein</option>
+            <option value="Low Carb">Low Carb</option>
+            <option value="Keto">Keto</option>
+            <option value="Mediterranean">Mediterranean</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label><span class="emoji">✅</span> Ingredients to Include</label>
+        <input type="text" class="input-field" id="include" placeholder="e.g., chicken, rice, broccoli">
+      </div>
+      
+      <div class="form-group">
+        <label><span class="emoji">🚫</span> Ingredients to Avoid</label>
+        <input type="text" class="input-field" id="avoid" placeholder="e.g., nuts, shellfish, dairy">
+      </div>
+      
+      <button type="submit" class="btn-recommend" id="submitBtn">
+        <span id="btnText">✨ Get AI Recommendation</span>
+        <div class="spinner" id="btnSpinner" style="display: none;"></div>
+      </button>
+    </form>
+  </aside>
+  
+  <!-- Result Panel -->
+  <section class="result-panel">
+    <div class="result-header">
+      <h2>Your Recommendation</h2>
+    </div>
+    
+    <div id="resultContainer">
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">🍽️</div>
+        <h3>Ready to Cook Something Amazing?</h3>
+        <p>Fill in your preferences and click the button to get a personalized AI-powered meal recommendation with detailed instructions and nutrition info.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="./app.js"></script>
+<script type="module">
+  const auth = window.auth;
+  const { onAuthStateChanged, signOut } = window.firebaseHelpers;
+
+  let currentUser = null;
+
+  // Auth state handler
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      window.location.href = 'auth.html';
+      return;
+    }
+    
+    currentUser = user;
+    
+    // Update UI with user info
+    const initials = (user.displayName || user.email || '?')
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+    
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('userName').textContent = user.displayName || user.email.split('@')[0];
+    document.getElementById('userEmail').textContent = user.email;
+    
+    // Ensure user profile exists
+    try {
+      const token = await user.getIdToken();
+      await fetch('/api/user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        }
+      });
+    } catch (e) {
+      console.log('Profile sync completed');
+    }
+  });
+
+  // Logout handler
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = 'auth.html';
+  });
+
+  // Form submission
+  document.getElementById('mealForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const time = document.getElementById('time').value;
+    const diet = document.getElementById('diet').value;
+    const include = document.getElementById('include').value;
+    const avoid = document.getElementById('avoid').value;
+    
+    // Show loading state
+    setLoading(true);
+    showLoadingState();
+    
+    try {
+      const token = await currentUser.getIdToken();
+      
+      const response = await fetch('/api/ai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ time, diet, include, avoid })
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to get recommendation');
+      }
+      
+      renderMealCard(data.meal);
+      
+    } catch (error) {
+      showErrorState(error.message);
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  function setLoading(loading) {
+    const btn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('btnSpinner');
+    const text = document.getElementById('btnText');
+    
+    btn.disabled = loading;
+    spinner.style.display = loading ? 'block' : 'none';
+    text.style.display = loading ? 'none' : 'inline';
+  }
+
+  function showLoadingState() {
+    document.getElementById('resultContainer').innerHTML = `
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <h3>AI Chef is cooking up ideas</h3>
+        <p>Analyzing your preferences<span class="loading-dots"><span></span><span></span><span></span></span></p>
+      </div>
+    `;
+  }
+
+  function showErrorState(message) {
+    document.getElementById('resultContainer').innerHTML = `
+      <div class="error-state">
+        <div class="error-state-icon">😕</div>
+        <h3>Oops! Something went wrong</h3>
+        <p>${message}</p>
+        <button class="btn-retry" onclick="location.reload()">Try Again</button>
+      </div>
+    `;
+  }
+
+  function renderMealCard(meal) {
+    const dietaryBadges = (meal.dietaryInfo || [])
+      .map(d => `<span class="badge">${d}</span>`)
+      .join('');
+    
+    const ingredients = (meal.ingredients || [])
+      .map(i => `<div class="ingredient">${i}</div>`)
+      .join('');
+    
+    const instructions = (meal.instructions || [])
+      .map((step, i) => `
+        <li>
+          <span class="step-number">${i + 1}</span>
+          <span class="step-text">${step}</span>
+        </li>
+      `)
+      .join('');
+    
+    let externalNutritionHtml = '';
+    if (meal.externalNutrition && meal.externalNutrition.per100g) {
+      const n = meal.externalNutrition.per100g;
+      externalNutritionHtml = `
+        <div class="external-nutrition">
+          <h5>📊 Additional Data (${meal.externalNutrition.mainIngredient} per 100g)</h5>
+          <p>
+            Energy: ${n.energy || 'N/A'} kcal • 
+            Protein: ${n.protein || 'N/A'}g • 
+            Carbs: ${n.carbs || 'N/A'}g • 
+            Fat: ${n.fat || 'N/A'}g • 
+            Fiber: ${n.fiber || 'N/A'}g
+          </p>
+          <small style="color: var(--text-muted);">Source: ${meal.externalNutrition.source}</small>
+        </div>
+      `;
+    }
+
+    document.getElementById('resultContainer').innerHTML = `
+      <div class="meal-card">
+        <div class="meal-header">
+          <div class="meal-badges">
+            <span class="badge accent">${meal.difficulty || 'Medium'}</span>
+            <span class="badge">⏱️ ${meal.cookTime || '30 min'}</span>
+            ${dietaryBadges}
+          </div>
+          <h2 class="meal-title">${meal.mealName || 'Delicious Meal'}</h2>
+          <p class="meal-description">${meal.description || ''}</p>
+        </div>
+        
+        <div class="meal-body">
+          <!-- Nutrition Grid -->
+          <div class="nutrition-grid">
+            <div class="nutrition-item">
+              <div class="nutrition-value">${meal.calories || '—'}</div>
+              <div class="nutrition-label">Calories</div>
+            </div>
+            <div class="nutrition-item">
+              <div class="nutrition-value">${meal.protein || '—'}</div>
+              <div class="nutrition-label">Protein</div>
+            </div>
+            <div class="nutrition-item">
+              <div class="nutrition-value">${meal.carbs || '—'}</div>
+              <div class="nutrition-label">Carbs</div>
+            </div>
+            <div class="nutrition-item">
+              <div class="nutrition-value">${meal.fat || '—'}</div>
+              <div class="nutrition-label">Fat</div>
+            </div>
+          </div>
+          
+          <!-- Ingredients -->
+          <div class="meal-section">
+            <h4>🥘 Ingredients</h4>
+            <div class="ingredients-grid">
+              ${ingredients}
+            </div>
+          </div>
+          
+          <!-- Instructions -->
+          <div class="meal-section">
+            <h4>👨‍🍳 Instructions</h4>
+            <ol class="instructions-list">
+              ${instructions}
+            </ol>
+          </div>
+          
+          <!-- Chef Tip -->
+          ${meal.tips ? `
+            <div class="chef-tip">
+              <span class="chef-tip-icon">💡</span>
+              <div class="chef-tip-content">
+                <h5>Chef's Tip</h5>
+                <p>${meal.tips}</p>
+              </div>
+            </div>
+          ` : ''}
+          
+          ${externalNutritionHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // Check for prefilled data from history (re-use feature)
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.has('time')) document.getElementById('time').value = urlParams.get('time');
+  if (urlParams.has('diet')) document.getElementById('diet').value = urlParams.get('diet');
+  if (urlParams.has('include')) document.getElementById('include').value = urlParams.get('include');
+  if (urlParams.has('avoid')) document.getElementById('avoid').value = urlParams.get('avoid');
+
+  // ==========================================
+  // DEMO MODE: Sample meals for offline testing
+  // These are used when the API is unavailable
+  // ==========================================
+  const SAMPLE_MEALS = [
+    {
+      mealName: "Mediterranean Quinoa Power Bowl",
+      description: "A vibrant and nourishing bowl packed with protein-rich quinoa, crisp vegetables, and tangy feta cheese drizzled with lemon-herb vinaigrette.",
+      cookTime: "25 minutes",
+      difficulty: "Easy",
+      calories: 420,
+      protein: "18g",
+      carbs: "52g",
+      fat: "16g",
+      ingredients: [
+        "1 cup quinoa, rinsed",
+        "1 cucumber, diced",
+        "1 cup cherry tomatoes, halved",
+        "1/2 red onion, thinly sliced",
+        "1/2 cup kalamata olives",
+        "100g feta cheese, crumbled",
+        "Fresh parsley and mint",
+        "3 tbsp olive oil",
+        "2 tbsp lemon juice",
+        "Salt and pepper to taste"
+      ],
+      instructions: [
+        "Cook quinoa according to package directions and let cool slightly.",
+        "While quinoa cooks, prepare all vegetables by washing and chopping.",
+        "Make the dressing by whisking olive oil, lemon juice, salt, and pepper.",
+        "In a large bowl, combine cooled quinoa with cucumber, tomatoes, and onion.",
+        "Add olives and crumbled feta cheese on top.",
+        "Drizzle with lemon-herb dressing and garnish with fresh herbs.",
+        "Toss gently before serving or serve components arranged in sections."
+      ],
+      tips: "Make extra quinoa to meal prep for the week. This bowl keeps well refrigerated for 3-4 days!",
+      dietaryInfo: ["Vegetarian", "High Fiber", "Mediterranean"]
+    },
+    {
+      mealName: "Grilled Chicken Shawarma Wrap",
+      description: "Tender marinated chicken wrapped in warm flatbread with creamy garlic sauce, crisp lettuce, and pickled vegetables for an authentic Middle Eastern experience.",
+      cookTime: "30 minutes",
+      difficulty: "Medium",
+      calories: 485,
+      protein: "38g",
+      carbs: "42g",
+      fat: "18g",
+      ingredients: [
+        "500g chicken thighs, boneless",
+        "2 tbsp shawarma spice blend",
+        "4 large flatbreads or pita",
+        "1 cup shredded lettuce",
+        "1 large tomato, sliced",
+        "Pickled turnips and cucumbers",
+        "1/2 cup tahini",
+        "2 cloves garlic, minced",
+        "Juice of 1 lemon",
+        "Fresh parsley for garnish"
+      ],
+      instructions: [
+        "Marinate chicken with shawarma spices, 2 tbsp oil, and lemon juice for at least 30 minutes.",
+        "Make garlic sauce by blending tahini, garlic, lemon juice, and water until smooth.",
+        "Grill or pan-fry chicken over medium-high heat until cooked through, about 6-7 minutes per side.",
+        "Let chicken rest for 5 minutes, then slice into thin strips.",
+        "Warm flatbreads in a dry pan or directly over flame.",
+        "Assemble wraps: spread garlic sauce, add lettuce, chicken, tomatoes, and pickles.",
+        "Roll tightly, cut in half diagonally, and serve immediately."
+      ],
+      tips: "For extra authentic flavor, cook the chicken on a vertical rotisserie or under a broiler for charred edges.",
+      dietaryInfo: ["Halal", "High Protein"]
+    },
+    {
+      mealName: "Thai Basil Tofu Stir-Fry",
+      description: "A fragrant and spicy plant-based stir-fry featuring crispy tofu, colorful bell peppers, and aromatic Thai basil in a savory-sweet sauce.",
+      cookTime: "20 minutes",
+      difficulty: "Easy",
+      calories: 340,
+      protein: "22g",
+      carbs: "28g",
+      fat: "14g",
+      ingredients: [
+        "400g extra-firm tofu, pressed and cubed",
+        "2 tbsp vegetable oil",
+        "4 cloves garlic, minced",
+        "2 Thai chilies, sliced",
+        "1 red bell pepper, sliced",
+        "1 cup Thai basil leaves",
+        "2 tbsp soy sauce",
+        "1 tbsp oyster sauce (or vegan alternative)",
+        "1 tsp brown sugar",
+        "Jasmine rice for serving"
+      ],
+      instructions: [
+        "Press tofu for 15 minutes to remove excess moisture, then cut into 1-inch cubes.",
+        "Heat oil in a wok over high heat until smoking.",
+        "Add tofu cubes and fry until golden and crispy on all sides, about 5-6 minutes. Remove and set aside.",
+        "In the same wok, add garlic and chilies, stir-fry for 30 seconds until fragrant.",
+        "Add bell peppers and cook for 2 minutes until slightly softened.",
+        "Return tofu to wok, add soy sauce, oyster sauce, and sugar. Toss to combine.",
+        "Remove from heat, add Thai basil leaves, and toss until just wilted.",
+        "Serve immediately over steamed jasmine rice."
+      ],
+      tips: "The key to crispy tofu is high heat and not overcrowding the pan. Work in batches if needed.",
+      dietaryInfo: ["Vegan", "Plant-Based", "Quick Meal"]
+    },
+    {
+      mealName: "Slow-Cooked Lamb Tagine",
+      description: "A Moroccan-inspired stew with tender lamb, sweet apricots, and warming spices served over fluffy couscous for a comforting and exotic meal.",
+      cookTime: "2 hours",
+      difficulty: "Medium",
+      calories: 520,
+      protein: "42g",
+      carbs: "48g",
+      fat: "22g",
+      ingredients: [
+        "700g lamb shoulder, cubed",
+        "1 large onion, diced",
+        "3 cloves garlic, minced",
+        "2 tsp ras el hanout spice",
+        "1 tsp ground cinnamon",
+        "1 can chickpeas, drained",
+        "1/2 cup dried apricots",
+        "400ml chicken stock",
+        "1 can diced tomatoes",
+        "Fresh cilantro and almonds for garnish",
+        "2 cups couscous"
+      ],
+      instructions: [
+        "Season lamb cubes with salt, pepper, and half the spices.",
+        "Brown lamb in batches in a tagine or Dutch oven over medium-high heat. Set aside.",
+        "Sauté onions until softened, add garlic and remaining spices, cook 1 minute.",
+        "Return lamb to pot, add tomatoes, stock, chickpeas, and apricots.",
+        "Bring to a boil, then reduce heat to low. Cover and simmer for 1.5-2 hours.",
+        "Prepare couscous according to package directions.",
+        "Once lamb is tender, adjust seasoning and serve over fluffy couscous.",
+        "Garnish with fresh cilantro and toasted almonds."
+      ],
+      tips: "This dish tastes even better the next day as the flavors develop. Perfect for meal prep!",
+      dietaryInfo: ["Halal", "High Protein", "Slow Cooked"]
+    },
+    {
+      mealName: "Keto Avocado Bacon Egg Cups",
+      description: "Creamy baked avocados filled with eggs and crispy bacon bits, topped with melted cheese for a satisfying low-carb breakfast or brunch.",
+      cookTime: "25 minutes",
+      difficulty: "Easy",
+      calories: 380,
+      protein: "18g",
+      carbs: "4g",
+      fat: "32g",
+      ingredients: [
+        "2 ripe avocados, halved and pitted",
+        "4 large eggs",
+        "4 strips bacon, cooked and crumbled",
+        "1/2 cup shredded cheddar cheese",
+        "Salt and black pepper",
+        "Fresh chives, chopped",
+        "Hot sauce (optional)",
+        "Cherry tomatoes for serving"
+      ],
+      instructions: [
+        "Preheat oven to 425°F (220°C).",
+        "Scoop out some avocado flesh to create a larger well for the egg.",
+        "Place avocado halves in a baking dish, nestled so they don't tip over.",
+        "Crack one egg into each avocado half. Season with salt and pepper.",
+        "Sprinkle bacon bits and cheese over each avocado.",
+        "Bake for 12-15 minutes until egg whites are set but yolks are still runny.",
+        "Garnish with fresh chives and serve with cherry tomatoes.",
+        "Add hot sauce if desired for extra kick."
+      ],
+      tips: "Choose avocados that are ripe but still firm so they hold their shape during baking.",
+      dietaryInfo: ["Keto", "Low Carb", "High Fat", "Gluten-Free"]
+    },
+    {
+      mealName: "15-Minute Garlic Shrimp Pasta",
+      description: "Quick and elegant pasta with succulent garlic butter shrimp, cherry tomatoes, and fresh spinach tossed in a light lemon-wine sauce.",
+      cookTime: "15 minutes",
+      difficulty: "Easy",
+      calories: 450,
+      protein: "28g",
+      carbs: "48g",
+      fat: "16g",
+      ingredients: [
+        "300g linguine or spaghetti",
+        "400g large shrimp, peeled and deveined",
+        "6 cloves garlic, minced",
+        "1 cup cherry tomatoes, halved",
+        "2 cups fresh spinach",
+        "1/4 cup white wine",
+        "3 tbsp butter",
+        "2 tbsp olive oil",
+        "Zest and juice of 1 lemon",
+        "Red pepper flakes, parsley, parmesan"
+      ],
+      instructions: [
+        "Cook pasta according to package directions. Reserve 1 cup pasta water before draining.",
+        "While pasta cooks, heat oil and 1 tbsp butter in a large skillet over medium-high heat.",
+        "Season shrimp with salt and pepper, cook 2 minutes per side until pink. Remove and set aside.",
+        "In the same pan, add remaining butter and sauté garlic for 30 seconds.",
+        "Add cherry tomatoes and cook 2 minutes until slightly softened.",
+        "Pour in white wine, scraping up any browned bits. Simmer 1 minute.",
+        "Add drained pasta, spinach, lemon zest and juice. Toss with pasta water as needed.",
+        "Return shrimp to pan, garnish with parsley, parmesan, and red pepper flakes."
+      ],
+      tips: "Don't overcook the shrimp! They continue cooking from residual heat, so remove them when just pink.",
+      dietaryInfo: ["Quick Meal", "High Protein", "Seafood"]
+    }
+  ];
+
+  // Function to get a random sample meal based on preferences
+  function getDemoMeal(preferences) {
+    const { diet, time } = preferences;
+    
+    // Filter meals based on diet if specified
+    let filteredMeals = [...SAMPLE_MEALS];
+    
+    if (diet && diet !== 'Any') {
+      const dietLower = diet.toLowerCase();
+      filteredMeals = SAMPLE_MEALS.filter(meal => 
+        meal.dietaryInfo.some(d => d.toLowerCase().includes(dietLower))
+      );
+    }
+    
+    // If no matches, use all meals
+    if (filteredMeals.length === 0) {
+      filteredMeals = SAMPLE_MEALS;
+    }
+    
+    // Pick random meal
+    const randomIndex = Math.floor(Math.random() * filteredMeals.length);
+    const meal = { ...filteredMeals[randomIndex] };
+    
+    // Add demo metadata
+    meal.generatedAt = new Date().toISOString();
+    meal.externalNutrition = {
+      source: "Demo Mode",
+      mainIngredient: "Sample Data",
+      per100g: {
+        energy: Math.floor(Math.random() * 200) + 100,
+        protein: Math.floor(Math.random() * 15) + 5,
+        carbs: Math.floor(Math.random() * 30) + 10,
+        fat: Math.floor(Math.random() * 10) + 3,
+        fiber: Math.floor(Math.random() * 5) + 2
+      }
+    };
+    
+    return meal;
+  }
+
+  // Add demo button to the form
+  const formHeader = document.querySelector('.form-header');
+  if (formHeader) {
+    const demoNote = document.createElement('div');
+    demoNote.innerHTML = `
+      <button type="button" id="demoBtn" style="
+        margin-top: 1rem;
+        padding: 10px 16px;
+        background: var(--accent-light, #fbbf24);
+        border: none;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        justify-content: center;
+      ">
+        🎮 Try Demo Mode (No API Key Needed)
+      </button>
+    `;
+    formHeader.appendChild(demoNote);
+    
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      const time = document.getElementById('time').value;
+      const diet = document.getElementById('diet').value;
+      
+      setLoading(true);
+      showLoadingState();
+      
+      // Simulate API delay
+      setTimeout(() => {
+        const demoMeal = getDemoMeal({ time, diet });
+        renderMealCard(demoMeal);
+        setLoading(false);
+      }, 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
